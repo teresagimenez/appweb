@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+
+  <!-- 📱 IMPORTANTE: modo móvil -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Quiz de Estadística</title>
+
+  <!-- 🎨 ESTILO MÓVIL -->
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      max-width: 600px;
+      margin: auto;
+      background: #f5f5f5;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 22px;
+    }
+
+    h3 {
+      font-size: 16px;
+      margin-top: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: #007bff;
+      color: white;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    #resultado {
+      margin-top: 20px;
+      background: white;
+      padding: 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>📊 Quiz de Estadística</h1>
+
+  <!-- 🧠 PREGUNTAS -->
+  <h3>1. ¿Cuántas horas estudias por día?</h3>
+  <input id="p1" type="number">
+
+  <h3>2. ¿Cuántas veces haces ejercicio por semana?</h3>
+  <input id="p2" type="number">
+
+  <h3>3. ¿Cuántas personas viven contigo?</h3>
+  <input id="p3" type="number" min="0">
+
+  <button onclick="enviar()">Enviar respuestas</button>
+
+  <button onclick="verAgrupado()">Ver respuestas agrupadas</button>
+
+  <div id="resultado"></div>
+
+  <!-- 🔥 FIREBASE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs } 
+    from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDOFzPNR53ifsKohEv39daKMzBtb_ZWeJk",
+      authDomain: "quizapp-2026.firebaseapp.com",
+      projectId: "quizapp-2026",
+      storageBucket: "quizapp-2026.firebasestorage.app",
+      messagingSenderId: "713647664653",
+      appId: "1:713647664653:web:dc5f561b205d8c1d2baf44"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // 📤 ENVIAR RESPUESTAS
+    window.enviar = async function () {
+
+      const r1 = document.getElementById("p1").value;
+      const r2 = document.getElementById("p2").value;
+      const r3 = document.getElementById("p3").value;
+
+      try {
+        await addDoc(collection(db, "respuestas"), {
+          horas_estudio: Number(r1),
+          ejercicio_semanal: Number(r2),
+          personas_hogar: Number(r3),
+          fecha: new Date()
+        });
+
+        alert("Respuestas enviadas 👍");
+
+        // 🧹 limpiar inputs
+        document.getElementById("p1").value = "";
+        document.getElementById("p2").value = "";
+        document.getElementById("p3").value = "";
+
+      } catch (error) {
+        console.error(error);
+        alert("Error al enviar");
+      }
+    };
+
+    // 📊 VER AGRUPADO
+    window.verAgrupado = async function () {
+
+      const querySnapshot = await getDocs(collection(db, "respuestas"));
+
+      let p1 = [];
+      let p2 = [];
+      let p3 = [];
+
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+
+        p1.push(data.horas_estudio);
+        p2.push(data.ejercicio_semanal);
+        p3.push(data.personas_hogar);
+      });
+
+      document.getElementById("resultado").innerHTML = `
+        <h3>Horas de estudio: ${p1.join(", ")}</h3>
+        <h3>Ejercicio semanal: ${p2.join(", ")}</h3>
+        <h3>Personas en el hogar: ${p3.join(", ")}</h3>
+      `;
+    };
+
+  </script>
+
+</body>
+</html>
